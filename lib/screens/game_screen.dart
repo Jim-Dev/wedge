@@ -23,8 +23,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(gameNotifierProvider.notifier).startStage(widget.stage);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await ref.read(gameNotifierProvider.notifier).startStage(widget.stage);
     });
   }
 

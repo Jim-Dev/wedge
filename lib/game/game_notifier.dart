@@ -36,8 +36,12 @@ class GameNotifier extends Notifier<GameState> {
   }
 
   /// Starts a new stage with the given config.
-  void startStage(StageConfig config) {
+  Future<void> startStage(StageConfig config) async {
     _cancelTimer();
+
+    if (_generator == null) {
+      await init();
+    }
 
     if (_generator == null) return;
 
