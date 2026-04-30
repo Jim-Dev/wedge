@@ -22,6 +22,7 @@ class _WordGridState extends State<WordGrid> {
   final List<int> _selectedIndices = [];
   final Set<int> _foundIndices = {};
   List<int> _lastSwipedIndices = [];
+  Offset? _currentDragPos;
 
   @override
   void didUpdateWidget(WordGrid oldWidget) {
@@ -35,6 +36,10 @@ class _WordGridState extends State<WordGrid> {
   }
 
   void _handlePan(Offset localPosition, double width, double height, int rowCount, int colCount) {
+    setState(() {
+      _currentDragPos = localPosition;
+    });
+
     if (localPosition.dx < 0 || localPosition.dx >= width || localPosition.dy < 0 || localPosition.dy >= height) {
       return;
     }
@@ -80,8 +85,14 @@ class _WordGridState extends State<WordGrid> {
       }
       _lastSwipedIndices = List.from(_selectedIndices);
       widget.onWordSwiped(wordBuilder.toString());
+      widget.onWordSwiped(wordBuilder.toString());
       setState(() {
         _selectedIndices.clear();
+        _currentDragPos = null;
+      });
+    } else {
+      setState(() {
+        _currentDragPos = null;
       });
     }
   }
@@ -110,26 +121,42 @@ class _WordGridState extends State<WordGrid> {
                   _handlePan(details.localPosition, constraints.maxWidth, constraints.maxHeight, rowCount, colCount);
                 },
                 onPanEnd: (_) => _handlePanEnd(),
-                child: Column(
-                  children: List.generate(rowCount, (r) {
-                    return Expanded(
-                      child: Row(
-                        children: List.generate(colCount, (c) {
-                          final index = r * colCount + c;
-                          final letter = widget.grid[r][c];
-                          final isSelected = _selectedIndices.contains(index);
-                          final isFound = _foundIndices.contains(index);
-                          return Expanded(
-                            child: _GridTile(
-                              letter: letter,
-                              isSelected: isSelected,
-                              isFound: isFound,
-                            ),
-                          );
-                        }),
+                child: Stack(
+                  children: [
+                    Column(
+                      children: List.generate(rowCount, (r) {
+                        return Expanded(
+                          child: Row(
+                            children: List.generate(colCount, (c) {
+                              final index = r * colCount + c;
+                              final letter = widget.grid[r][c];
+                              final isSelected = _selectedIndices.contains(index);
+                              final isFound = _foundIndices.contains(index);
+                              return Expanded(
+                                child: _GridTile(
+                                  letter: letter,
+                                  isSelected: isSelected,
+                                  isFound: isFound,
+                                ),
+                              );
+                            }),
+                          ),
+                        );
+                      }),
+                    ),
+                    IgnorePointer(
+                      child: CustomPaint(
+                        size: Size(constraints.maxWidth, constraints.maxHeight),
+                        painter: _SwipePathPainter(
+                          selectedIndices: List.from(_selectedIndices),
+                          currentDragPos: _currentDragPos,
+                          rowCount: rowCount,
+                          colCount: colCount,
+                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+                        ),
                       ),
-                    );
-                  }),
+                    ),
+                  ],
                 ),
               );
             },
@@ -154,34 +181,99 @@ class _GridTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final double scale = isSelected ? 1.15 : (isFound ? 1.05 : 1.0);
 
-    return Container(
-      margin: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: isSelected
-            ? theme.colorScheme.primary.withValues(alpha: 0.15)
-            : isFound
-                ? theme.colorScheme.primary.withValues(alpha: 0.1)
-                : theme.cardColor,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
+    return AnimatedScale(
+      scale: scale,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.elasticOut,
+      child: Container(
+        margin: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
           color: isSelected
-              ? theme.colorScheme.primary
-              : theme.dividerColor,
-          width: isSelected ? 2 : 1,
+              ? theme.colorScheme.primary.withValues(alpha: 0.15)
+              : isFound
+                  ? theme.colorScheme.primary.withValues(alpha: 0.1)
+                  : theme.cardColor,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isSelected
+                ? theme.colorScheme.primary
+                : theme.dividerColor,
+            width: isSelected ? 2 : 1,
+          ),
         ),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        letter,
-        style: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          color: isSelected
-              ? theme.colorScheme.primary
-              : theme.textTheme.bodyLarge?.color,
+        alignment: Alignment.center,
+        child: Text(
+          letter,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: isSelected
+                ? theme.colorScheme.primary
+                : theme.textTheme.bodyLarge?.color,
+          ),
         ),
       ),
     );
+  }
+}
+
+class _SwipePathPainter extends CustomPainter {
+  final List<int> selectedIndices;
+  final Offset? currentDragPos;
+  final int rowCount;
+  final int colCount;
+  final Color color;
+
+  _SwipePathPainter({
+    required this.selectedIndices,
+    required this.currentDragPos,
+    required this.rowCount,
+    required this.colCount,
+    required this.color,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (selectedIndices.isEmpty) return;
+
+    final cellWidth = size.width / colCount;
+    final cellHeight = size.height / rowCount;
+
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 14.0
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+
+    final path = Path();
+
+    for (int i = 0; i < selectedIndices.length; i++) {
+      final index = selectedIndices[i];
+      final r = index ~/ colCount;
+      final c = index % colCount;
+
+      final cx = c * cellWidth + cellWidth / 2;
+      final cy = r * cellHeight + cellHeight / 2;
+
+      if (i == 0) {
+        path.moveTo(cx, cy);
+      } else {
+        path.lineTo(cx, cy);
+      }
+    }
+
+    if (currentDragPos != null) {
+      path.lineTo(currentDragPos!.dx, currentDragPos!.dy);
+    }
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SwipePathPainter oldDelegate) {
+    return true;
   }
 }
