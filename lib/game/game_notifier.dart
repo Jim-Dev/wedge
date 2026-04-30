@@ -5,6 +5,7 @@ import 'package:wenge/game/wordwall_generator.dart';
 import 'package:wenge/models/game_mode.dart';
 import 'package:wenge/models/game_state.dart';
 import 'package:wenge/data/word_bank.dart';
+import 'package:wenge/data/progress_provider.dart';
 
 /// Provider for the game notifier.
 final gameNotifierProvider =
@@ -93,6 +94,7 @@ class GameNotifier extends Notifier<GameState> {
     if (newState.allWordsFound) {
       _cancelTimer();
       state = newState.copyWith(isGameOver: true, isWon: true);
+      ref.read(progressProvider.notifier).unlockNextStage(state.config.stageNumber);
     } else {
       state = newState;
     }

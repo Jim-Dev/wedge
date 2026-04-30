@@ -4,6 +4,7 @@ import 'package:wenge/config/app_config.dart';
 import 'package:wenge/config/stage_config.dart';
 import 'package:wenge/models/game_mode.dart';
 import 'package:wenge/screens/game_screen.dart';
+import 'package:wenge/data/progress_provider.dart';
 
 /// Screen displaying all 10 stages for selection.
 class StageSelectScreen extends ConsumerWidget {
@@ -18,7 +19,10 @@ class StageSelectScreen extends ConsumerWidget {
         title: const Text('SELECT STAGE'),
       ),
       body: configAsync.when(
-        data: (config) => _StageList(config: config),
+        data: (config) {
+          final unlockedStages = ref.watch(progressProvider);
+          return _StageList(config: config, unlockedStages: unlockedStages);
+        },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Error: $e')),
       ),
@@ -28,8 +32,9 @@ class StageSelectScreen extends ConsumerWidget {
 
 class _StageList extends StatelessWidget {
   final AppConfig config;
+  final int unlockedStages;
 
-  const _StageList({required this.config});
+  const _StageList({required this.config, required this.unlockedStages});
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +44,7 @@ class _StageList extends StatelessWidget {
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final stage = config.stageAt(index);
-        return _StageCard(stage: stage, index: index);
+        return _StageCard(stage: stage, unlockedStages: unlockedStages);
       },
     );
   }
@@ -47,14 +52,14 @@ class _StageList extends StatelessWidget {
 
 class _StageCard extends StatelessWidget {
   final StageConfig stage;
-  final int index;
+  final int unlockedStages;
 
-  const _StageCard({required this.stage, required this.index});
+  const _StageCard({required this.stage, required this.unlockedStages});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isLocked = index > 0;
+    final isLocked = stage.stageNumber > unlockedStages;
 
     return Card(
       child: InkWell(
