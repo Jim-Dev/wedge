@@ -30,14 +30,6 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
-# Platform-specific generated files
-android/
-ios/
-linux/
-macos/
-web/
-windows/
-
 # Symbolication related
 app.*.symbols
 
