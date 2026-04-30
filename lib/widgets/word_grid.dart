@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 
 class WordGrid extends StatefulWidget {
@@ -60,6 +61,7 @@ class _WordGridState extends State<WordGrid> {
     if (row >= 0 && row < rowCount && col >= 0 && col < colCount) {
       final index = row * colCount + col;
       if (!_selectedIndices.contains(index)) {
+        HapticFeedback.selectionClick();
         setState(() {
           _selectedIndices.add(index);
         });

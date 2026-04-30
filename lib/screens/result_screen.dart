@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:wenge/models/game_mode.dart';
 import 'package:wenge/models/game_state.dart';
 import 'package:wenge/screens/stage_select_screen.dart';
@@ -50,6 +51,7 @@ class ResultScreen extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () {
+                    HapticFeedback.lightImpact();
                     Navigator.of(context).pushAndRemoveUntil(
                       MaterialPageRoute(
                         builder: (_) => const StageSelectScreen(),
@@ -66,6 +68,7 @@ class ResultScreen extends StatelessWidget {
                   width: double.infinity,
                   child: OutlinedButton(
                     onPressed: () {
+                      HapticFeedback.lightImpact();
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
                           builder: (_) => GameScreen(stage: state.config),

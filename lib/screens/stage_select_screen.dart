@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wenge/config/app_config.dart';
 import 'package:wenge/config/stage_config.dart';
+import 'package:flutter/services.dart';
 import 'package:wenge/models/game_mode.dart';
 import 'package:wenge/screens/game_screen.dart';
 import 'package:wenge/data/progress_provider.dart';
@@ -114,6 +115,7 @@ class _StageCard extends StatelessWidget {
   }
 
   void _startStage(BuildContext context) {
+    HapticFeedback.lightImpact();
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => GameScreen(stage: stage),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wenge/config/stage_config.dart';
 import 'package:wenge/game/wordwall_generator.dart';
@@ -88,6 +89,7 @@ class GameNotifier extends Notifier<GameState> {
   }
 
   void _handleCorrectWord(String word) {
+    HapticFeedback.heavyImpact();
     final updated = [...state.foundWords, word];
     final newState = state.copyWith(foundWords: updated);
 
@@ -95,18 +97,32 @@ class GameNotifier extends Notifier<GameState> {
       _cancelTimer();
       state = newState.copyWith(isGameOver: true, isWon: true);
       ref.read(progressProvider.notifier).unlockNextStage(state.config.stageNumber);
+      
+      Future.delayed(const Duration(milliseconds: 150), () {
+        HapticFeedback.heavyImpact();
+      });
+      Future.delayed(const Duration(milliseconds: 300), () {
+        HapticFeedback.heavyImpact();
+      });
     } else {
       state = newState;
     }
   }
 
   void _handleIncorrectWord() {
+    HapticFeedback.mediumImpact();
+    Future.delayed(const Duration(milliseconds: 150), () {
+      HapticFeedback.mediumImpact();
+    });
     final newAttempts = state.incorrectAttempts + 1;
     final newState = state.copyWith(incorrectAttempts: newAttempts);
 
     if (newState.isOutOfAttempts) {
       _cancelTimer();
       state = newState.copyWith(isGameOver: true, isWon: false);
+      Future.delayed(const Duration(milliseconds: 400), () {
+        HapticFeedback.vibrate();
+      });
     } else {
       state = newState;
     }
@@ -124,6 +140,7 @@ class GameNotifier extends Notifier<GameState> {
     if (remaining <= 0) {
       _cancelTimer();
       state = state.copyWith(remainingSeconds: 0, isGameOver: true, isWon: false);
+      HapticFeedback.vibrate();
     } else {
       state = state.copyWith(remainingSeconds: remaining);
     }

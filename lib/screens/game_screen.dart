@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wenge/config/stage_config.dart';
 import 'package:wenge/game/game_notifier.dart';
@@ -65,14 +66,18 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           if (isPaused)
             IconButton(
               icon: const Icon(Icons.play_arrow),
-              onPressed: () =>
-                  ref.read(gameNotifierProvider.notifier).resume(),
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                ref.read(gameNotifierProvider.notifier).resume();
+              },
             )
           else
             IconButton(
               icon: const Icon(Icons.pause),
-              onPressed: () =>
-                  ref.read(gameNotifierProvider.notifier).pause(),
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                ref.read(gameNotifierProvider.notifier).pause();
+              },
             ),
         ],
       ),
