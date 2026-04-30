@@ -56,6 +56,7 @@ flutter:
   assets:
     - assets/config/
     - assets/data/
+    - assets/images/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -86,12 +86,29 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           _buildStatusBar(context),
           _buildClues(context, cluePrompts, wordsToFind, foundWords, configMode),
           Expanded(
-            child: WordGrid(
-              grid: grid,
-              onWordSwiped: (word) =>
-                  ref.read(gameNotifierProvider.notifier).onWordSwiped(word),
-              foundWords: foundWords,
-            ),
+            child: isPaused
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const DancingDuck(),
+                        const SizedBox(height: 24),
+                        Text(
+                          'GAME PAUSED',
+                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontWeight: FontWeight.bold,
+                              ),
+                        ),
+                      ],
+                    ),
+                  )
+                : WordGrid(
+                    grid: grid,
+                    onWordSwiped: (word) =>
+                        ref.read(gameNotifierProvider.notifier).onWordSwiped(word),
+                    foundWords: foundWords,
+                  ),
           ),
           _buildFoundWords(context, foundWords),
         ],
@@ -139,6 +156,57 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         foundWords.isEmpty ? '' : 'Found: ${foundWords.join(', ')}',
         style: Theme.of(context).textTheme.bodySmall,
         textAlign: TextAlign.center,
+      ),
+    );
+  }
+}
+
+class DancingDuck extends StatefulWidget {
+  const DancingDuck({super.key});
+
+  @override
+  State<DancingDuck> createState() => _DancingDuckState();
+}
+
+class _DancingDuckState extends State<DancingDuck> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    )..repeat(reverse: true);
+    _animation = Tween<double>(begin: -10.0, end: 10.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _animation,
+      builder: (context, child) {
+        return Transform.translate(
+          offset: Offset(0, _animation.value),
+          child: Transform.rotate(
+            angle: _animation.value * 0.01,
+            child: child,
+          ),
+        );
+      },
+      child: Image.asset(
+        'assets/images/duck_paused.png',
+        width: 150,
+        height: 150,
       ),
     );
   }
