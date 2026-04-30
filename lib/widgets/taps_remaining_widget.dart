@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:wenge/game/game_notifier.dart';
 
 /// Displays the remaining incorrect attempts for the current stage.
-class TapsRemainingWidget extends StatelessWidget {
-  final int remaining;
-
-  const TapsRemainingWidget({super.key, required this.remaining});
+class TapsRemainingWidget extends ConsumerWidget {
+  const TapsRemainingWidget({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final remaining = ref.watch(gameNotifierProvider.select((s) => s.remainingAttempts));
     final theme = Theme.of(context);
     final isLow = remaining <= 1;
 

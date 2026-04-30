@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wenge/config/stage_config.dart';
 import 'package:wenge/game/game_notifier.dart';
+import 'package:wenge/models/game_mode.dart';
 import 'package:wenge/models/game_state.dart';
 import 'package:wenge/screens/result_screen.dart';
 import 'package:wenge/widgets/timer_widget.dart';
@@ -30,7 +31,14 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(gameNotifierProvider);
+    // Only watch the fields that require the main layout to rebuild.
+    // The timer and attempt changes are handled directly by their respective widgets now.
+    final grid = ref.watch(gameNotifierProvider.select((s) => s.grid));
+    final isPaused = ref.watch(gameNotifierProvider.select((s) => s.isPaused));
+    final foundWords = ref.watch(gameNotifierProvider.select((s) => s.foundWords));
+    final wordsToFind = ref.watch(gameNotifierProvider.select((s) => s.wordsToFind));
+    final cluePrompts = ref.watch(gameNotifierProvider.select((s) => s.cluePrompts));
+    final configMode = ref.watch(gameNotifierProvider.select((s) => s.config.mode));
 
     ref.listen(gameNotifierProvider, (prev, next) {
       if (next.isGameOver && !next.isPaused) {
@@ -42,7 +50,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       }
     });
 
-    if (state.grid.isEmpty) {
+    if (grid.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: Text('STAGE ${widget.stage.stageNumber}')),
         body: const Center(child: CircularProgressIndicator()),
@@ -54,7 +62,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         title: Text('STAGE ${widget.stage.stageNumber}'),
         centerTitle: true,
         actions: [
-          if (state.isPaused)
+          if (isPaused)
             IconButton(
               icon: const Icon(Icons.play_arrow),
               onPressed: () =>
@@ -70,46 +78,46 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       ),
       body: Column(
         children: [
-          _buildStatusBar(context, state),
-          _buildClues(context, state),
+          _buildStatusBar(context),
+          _buildClues(context, cluePrompts, wordsToFind, foundWords, configMode),
           Expanded(
             child: WordGrid(
-              grid: state.grid,
+              grid: grid,
               onWordSwiped: (word) =>
                   ref.read(gameNotifierProvider.notifier).onWordSwiped(word),
-              foundWords: state.foundWords,
+              foundWords: foundWords,
             ),
           ),
-          _buildFoundWords(context, state),
+          _buildFoundWords(context, foundWords),
         ],
       ),
     );
   }
 
-  Widget _buildStatusBar(BuildContext context, GameState state) {
+  Widget _buildStatusBar(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          TimerWidget(remainingSeconds: state.remainingSeconds),
-          TapsRemainingWidget(remaining: state.remainingAttempts),
+        children: const [
+          TimerWidget(),
+          TapsRemainingWidget(),
         ],
       ),
     );
   }
 
-  Widget _buildClues(BuildContext context, GameState state) {
+  Widget _buildClues(BuildContext context, List<String> cluePrompts, List<String> wordsToFind, List<String> foundWords, GameMode mode) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Wrap(
         spacing: 8,
         runSpacing: 8,
-        children: List.generate(state.cluePrompts.length, (i) {
-          final found = i < state.foundWords.length;
+        children: List.generate(cluePrompts.length, (i) {
+          final found = foundWords.contains(wordsToFind[i]);
           return WordClueWidget(
-            mode: state.config.mode,
-            clue: state.cluePrompts[i],
+            mode: mode,
+            clue: cluePrompts[i],
             isFound: found,
           );
         }),
@@ -117,13 +125,13 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     );
   }
 
-  Widget _buildFoundWords(BuildContext context, GameState state) {
-    if (state.foundWords.isEmpty) return const SizedBox.shrink();
-
+  Widget _buildFoundWords(BuildContext context, List<String> foundWords) {
     return Container(
+      height: 48,
       padding: const EdgeInsets.all(12),
+      alignment: Alignment.center,
       child: Text(
-        'Found: ${state.foundWords.join(', ')}',
+        foundWords.isEmpty ? '' : 'Found: ${foundWords.join(', ')}',
         style: Theme.of(context).textTheme.bodySmall,
         textAlign: TextAlign.center,
       ),

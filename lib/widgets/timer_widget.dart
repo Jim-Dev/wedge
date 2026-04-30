@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:wenge/game/game_notifier.dart';
 
 /// Displays the remaining time for the current stage.
-class TimerWidget extends StatelessWidget {
-  final int remainingSeconds;
-
-  const TimerWidget({super.key, required this.remainingSeconds});
+class TimerWidget extends ConsumerWidget {
+  const TimerWidget({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final remainingSeconds = ref.watch(gameNotifierProvider.select((s) => s.remainingSeconds));
     final theme = Theme.of(context);
     final minutes = remainingSeconds ~/ 60;
     final seconds = remainingSeconds % 60;
