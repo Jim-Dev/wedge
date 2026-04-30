@@ -1,0 +1,12 @@
+[
+  { "stage": 1, "mode": "basic",     "timeLimit": 120, "maxIncorrect": 5 },
+  { "stage": 2, "mode": "basic",     "timeLimit": 110, "maxIncorrect": 5 },
+  { "stage": 3, "mode": "synonym",   "timeLimit": 100, "maxIncorrect": 4 },
+  { "stage": 4, "mode": "antonym",   "timeLimit": 100, "maxIncorrect": 4 },
+  { "stage": 5, "mode": "definition","timeLimit": 90,  "maxIncorrect": 4 },
+  { "stage": 6, "mode": "concept",   "timeLimit": 90,  "maxIncorrect": 4 },
+  { "stage": 7, "mode": "synonym",   "timeLimit": 80,  "maxIncorrect": 3 },
+  { "stage": 8, "mode": "antonym",   "timeLimit": 80,  "maxIncorrect": 3 },
+  { "stage": 9, "mode": "definition","timeLimit": 70,  "maxIncorrect": 3 },
+  { "stage": 10,"mode": "concept",   "timeLimit": 70,  "maxIncorrect": 3 }
+]
