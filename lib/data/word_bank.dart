@@ -11,9 +11,9 @@ class WordBank {
 
   WordBank._(this._entries) : _byWord = {for (final e in _entries) e.word: e};
 
-  /// Loads the word bank from the bundled assets.
-  static Future<WordBank> load() async {
-    final jsonStr = await rootBundle.loadString('assets/data/words.json');
+  static Future<WordBank> load({String localeCode = 'en'}) async {
+    final path = localeCode == 'en' ? 'assets/data/words.json' : 'assets/data/words_$localeCode.json';
+    final jsonStr = await rootBundle.loadString(path);
     final List<dynamic> jsonList = jsonDecode(jsonStr);
     final entries = jsonList.map((e) => WordEntry.fromJson(e)).toList();
     return WordBank._(entries);

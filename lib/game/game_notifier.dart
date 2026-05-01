@@ -34,7 +34,8 @@ class GameNotifier extends Notifier<GameState> {
 
   /// Initialize the generator with word bank.
   Future<void> init() async {
-    final wordBank = await WordBank.load();
+    final languageCode = ref.read(progressProvider).languageCode;
+    final wordBank = await WordBank.load(localeCode: languageCode);
     _generator = WordwallGenerator(wordBank);
   }
 

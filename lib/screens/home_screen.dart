@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wenge/screens/stage_select_screen.dart';
+import 'package:wenge/data/progress_provider.dart';
 
 /// Home screen with app title and play button.
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   final VoidCallback onToggleTheme;
 
   const HomeScreen({super.key, required this.onToggleTheme});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final progress = ref.watch(progressProvider);
+    final isSpanish = progress.languageCode == 'es';
 
     return Scaffold(
       body: Center(
@@ -55,6 +59,16 @@ class HomeScreen extends StatelessWidget {
                   child: Text(
                     theme.brightness == Brightness.light ? 'DARK MODE' : 'LIGHT MODE',
                   ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: TextButton(
+                  onPressed: () {
+                    ref.read(progressProvider.notifier).setLanguage(isSpanish ? 'en' : 'es');
+                  },
+                  child: Text(isSpanish ? 'IDIOMA: ESPAÑOL 🇪🇸' : 'LANGUAGE: ENGLISH 🇬🇧'),
                 ),
               ),
               const Spacer(flex: 2),

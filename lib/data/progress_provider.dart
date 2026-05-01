@@ -10,12 +10,14 @@ class PlayerProgress {
   final int coins;
   final int survivalHighScore;
   final String? lastDailyChallengeDate;
+  final String languageCode;
 
   PlayerProgress({
     required this.unlockedStages,
     required this.coins,
     required this.survivalHighScore,
     this.lastDailyChallengeDate,
+    this.languageCode = 'en',
   });
 
   PlayerProgress copyWith({
@@ -23,12 +25,14 @@ class PlayerProgress {
     int? coins,
     int? survivalHighScore,
     String? lastDailyChallengeDate,
+    String? languageCode,
   }) {
     return PlayerProgress(
       unlockedStages: unlockedStages ?? this.unlockedStages,
       coins: coins ?? this.coins,
       survivalHighScore: survivalHighScore ?? this.survivalHighScore,
       lastDailyChallengeDate: lastDailyChallengeDate ?? this.lastDailyChallengeDate,
+      languageCode: languageCode ?? this.languageCode,
     );
   }
 }
@@ -38,6 +42,7 @@ class ProgressNotifier extends Notifier<PlayerProgress> {
   static const _coinsKey = 'coins';
   static const _survivalKey = 'survival_highscore';
   static const _dailyKey = 'last_daily_date';
+  static const _languageKey = 'language_code';
 
   @override
   PlayerProgress build() {
@@ -47,6 +52,7 @@ class ProgressNotifier extends Notifier<PlayerProgress> {
       coins: prefs.getInt(_coinsKey) ?? 0,
       survivalHighScore: prefs.getInt(_survivalKey) ?? 0,
       lastDailyChallengeDate: prefs.getString(_dailyKey),
+      languageCode: prefs.getString(_languageKey) ?? 'en',
     );
   }
 
@@ -76,6 +82,11 @@ class ProgressNotifier extends Notifier<PlayerProgress> {
     state = state.copyWith(lastDailyChallengeDate: today);
     ref.read(sharedPreferencesProvider).setString(_dailyKey, today);
     addCoin();
+  }
+
+  void setLanguage(String code) {
+    state = state.copyWith(languageCode: code);
+    ref.read(sharedPreferencesProvider).setString(_languageKey, code);
   }
 }
 
