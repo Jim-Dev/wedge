@@ -39,7 +39,7 @@ class _WengeAppState extends State<WengeApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Wenge',
+      title: 'Chungun-Go',
       debugShowCheckedModeBanner: false,
       theme: buildLightTheme(),
       darkTheme: buildDarkTheme(),
