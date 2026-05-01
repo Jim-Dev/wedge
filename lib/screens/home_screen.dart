@@ -20,7 +20,7 @@ class HomeScreen extends StatelessWidget {
             children: [
               const Spacer(flex: 3),
               Text(
-                'WENGE',
+                'CHUNGUN-GO',
                 style: theme.textTheme.headlineLarge?.copyWith(
                   letterSpacing: 8,
                   fontWeight: FontWeight.w800,
@@ -28,9 +28,9 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Wordwall Game',
+                'Endless Word Puzzles',
                 style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.onSurface.withOpacity(0.6),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                 ),
               ),
               const Spacer(flex: 2),
@@ -57,7 +57,35 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const Spacer(flex: 3),
+              const Spacer(flex: 2),
+              RichText(
+                textAlign: TextAlign.center,
+                text: const TextSpan(
+                  style: TextStyle(
+                    color: Colors.grey,
+                    fontSize: 14,
+                  ),
+                  children: [
+                    TextSpan(
+                      text: 'Made with ',
+                      style: TextStyle(fontStyle: FontStyle.italic),
+                    ),
+                    TextSpan(
+                      text: '❤️\n',
+                      style: TextStyle(fontStyle: FontStyle.normal),
+                    ),
+                    TextSpan(
+                      text: 'by a premium chungungo ',
+                      style: TextStyle(fontStyle: FontStyle.italic),
+                    ),
+                    TextSpan(
+                      text: '🦦 ❤️ 🦝',
+                      style: TextStyle(fontStyle: FontStyle.normal),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
             ],
           ),
         ),

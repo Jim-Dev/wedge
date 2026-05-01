@@ -28,6 +28,7 @@ class GameNotifier extends Notifier<GameState> {
       ),
       wordsToFind: [],
       cluePrompts: [],
+      wordIndices: const {},
     );
   }
 
@@ -54,6 +55,7 @@ class GameNotifier extends Notifier<GameState> {
       grid: puzzle.grid,
       wordsToFind: puzzle.words,
       cluePrompts: puzzle.clues,
+      wordIndices: puzzle.wordIndices,
     );
 
     _startTimer();
@@ -120,6 +122,7 @@ class GameNotifier extends Notifier<GameState> {
           grid: puzzle.grid,
           wordsToFind: puzzle.words,
           cluePrompts: puzzle.clues,
+          wordIndices: puzzle.wordIndices,
         ).copyWith(remainingSeconds: newState.remainingSeconds + 15);
         
         Future.delayed(const Duration(milliseconds: 150), () => HapticFeedback.heavyImpact());

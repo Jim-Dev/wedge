@@ -9,11 +9,13 @@ class WordwallPuzzle {
   final List<List<String>> grid;
   final List<String> words;
   final List<String> clues;
+  final Map<String, List<int>> wordIndices;
 
   const WordwallPuzzle({
     required this.grid,
     required this.words,
     required this.clues,
+    required this.wordIndices,
   });
 }
 
@@ -39,9 +41,10 @@ class WordwallGenerator {
     final clues = _generateClues(config.mode, selected);
 
     final size = config.boardSize ?? _calculateBoardSize(words);
-    final grid = _createPuzzleGrid(words, size);
+    final Map<String, List<int>> wordIndices = {};
+    final grid = _createPuzzleGrid(words, size, wordIndices);
 
-    return WordwallPuzzle(grid: grid, words: words, clues: clues);
+    return WordwallPuzzle(grid: grid, words: words, clues: clues, wordIndices: wordIndices);
   }
 
   List<WordEntry> _getWordPool(StageConfig config) {
@@ -97,23 +100,25 @@ class WordwallGenerator {
     return (maxWordLength + 4).clamp(8, 12);
   }
 
-  List<List<String>> _createPuzzleGrid(List<String> words, int size) {
+  List<List<String>> _createPuzzleGrid(List<String> words, int size, Map<String, List<int>> wordIndices) {
     final grid = List.generate(size, (_) => List.filled(size, ''));
 
     for (final word in words) {
-      _placeWord(grid, word, size);
+      final indices = _placeWord(grid, word, size);
+      if (indices != null) {
+        wordIndices[word] = indices;
+      }
     }
 
     _fillEmptyCells(grid, size);
     return grid;
   }
 
-  void _placeWord(List<List<String>> grid, String word, int size) {
+  List<int>? _placeWord(List<List<String>> grid, String word, int size) {
     const orientations = ['horizontal', 'vertical', 'diagonal'];
-    var placed = false;
     var attempts = 0;
 
-    while (!placed && attempts < 100) {
+    while (attempts < 100) {
       attempts++;
       final orientation = orientations[_random.nextInt(orientations.length)];
 
@@ -139,14 +144,14 @@ class WordwallGenerator {
           dCol = 1;
           break;
         default:
-          return;
+          return null;
       }
 
       if (_canPlace(grid, word, row, col, dRow, dCol, size)) {
-        _writeWord(grid, word, row, col, dRow, dCol);
-        placed = true;
+        return _writeWord(grid, word, row, col, dRow, dCol, size);
       }
     }
+    return null;
   }
 
   bool _canPlace(List<List<String>> grid, String word, int row, int col, int dRow, int dCol, int size) {
@@ -159,10 +164,13 @@ class WordwallGenerator {
     return true;
   }
 
-  void _writeWord(List<List<String>> grid, String word, int row, int col, int dRow, int dCol) {
+  List<int> _writeWord(List<List<String>> grid, String word, int row, int col, int dRow, int dCol, int size) {
+    final indices = <int>[];
     for (int i = 0; i < word.length; i++) {
       grid[row + i * dRow][col + i * dCol] = word[i];
+      indices.add((row + i * dRow) * size + (col + i * dCol));
     }
+    return indices;
   }
 
   void _fillEmptyCells(List<List<String>> grid, int size) {

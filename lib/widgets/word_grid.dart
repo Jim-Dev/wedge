@@ -6,12 +6,14 @@ class WordGrid extends StatefulWidget {
   final List<List<String>> grid;
   final Function(String) onWordSwiped;
   final List<String> foundWords;
+  final List<int> failedIndices;
 
   const WordGrid({
     super.key,
     required this.grid,
     required this.onWordSwiped,
     this.foundWords = const [],
+    this.failedIndices = const [],
   });
 
   @override
@@ -132,11 +134,13 @@ class _WordGridState extends State<WordGrid> {
                               final letter = widget.grid[r][c];
                               final isSelected = _selectedIndices.contains(index);
                               final isFound = _foundIndices.contains(index);
+                              final isFailed = widget.failedIndices.contains(index);
                               return Expanded(
                                 child: _GridTile(
                                   letter: letter,
                                   isSelected: isSelected,
                                   isFound: isFound,
+                                  isFailed: isFailed,
                                 ),
                               );
                             }),
@@ -171,17 +175,19 @@ class _GridTile extends StatelessWidget {
   final String letter;
   final bool isSelected;
   final bool isFound;
+  final bool isFailed;
 
   const _GridTile({
     required this.letter,
     required this.isSelected,
     required this.isFound,
+    this.isFailed = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final double scale = isSelected ? 1.15 : (isFound ? 1.05 : 1.0);
+    final double scale = isFailed ? 1.05 : isSelected ? 1.15 : (isFound ? 1.05 : 1.0);
 
     return AnimatedScale(
       scale: scale,
@@ -190,17 +196,21 @@ class _GridTile extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: isSelected
-              ? theme.colorScheme.primary.withValues(alpha: 0.15)
-              : isFound
-                  ? theme.colorScheme.primary.withValues(alpha: 0.1)
-                  : theme.cardColor,
+          color: isFailed
+              ? Colors.redAccent.withValues(alpha: 0.15)
+              : isSelected
+                  ? theme.colorScheme.primary.withValues(alpha: 0.15)
+                  : isFound
+                      ? theme.colorScheme.primary.withValues(alpha: 0.1)
+                      : theme.cardColor,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isSelected
-                ? theme.colorScheme.primary
-                : theme.dividerColor,
-            width: isSelected ? 2 : 1,
+            color: isFailed
+                ? Colors.deepOrange
+                : isSelected
+                    ? theme.colorScheme.primary
+                    : theme.dividerColor,
+            width: (isSelected || isFailed) ? 2 : 1,
           ),
         ),
         alignment: Alignment.center,
@@ -213,9 +223,11 @@ class _GridTile extends StatelessWidget {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: isSelected
-                    ? theme.colorScheme.primary
-                    : theme.textTheme.bodyLarge?.color,
+                color: isFailed
+                    ? Colors.deepOrange
+                    : isSelected
+                        ? theme.colorScheme.primary
+                        : theme.textTheme.bodyLarge?.color,
               ),
             ),
           ),

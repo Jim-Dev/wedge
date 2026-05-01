@@ -7,6 +7,7 @@ class GameState {
   final List<String> wordsToFind;
   final List<String> foundWords;
   final List<String> cluePrompts;
+  final Map<String, List<int>> wordIndices;
   final int incorrectAttempts;
   final int remainingSeconds;
   final bool isPaused;
@@ -19,6 +20,7 @@ class GameState {
     required this.wordsToFind,
     this.foundWords = const [],
     required this.cluePrompts,
+    this.wordIndices = const {},
     this.incorrectAttempts = 0,
     required this.remainingSeconds,
     this.isPaused = false,
@@ -32,12 +34,14 @@ class GameState {
     List<List<String>> grid = const [],
     required List<String> wordsToFind,
     required List<String> cluePrompts,
+    required Map<String, List<int>> wordIndices,
   }) {
     return GameState(
       config: config,
       grid: grid,
       wordsToFind: wordsToFind,
       cluePrompts: cluePrompts,
+      wordIndices: wordIndices,
       remainingSeconds: config.timeLimitSeconds,
     );
   }
@@ -60,6 +64,7 @@ class GameState {
     List<String>? wordsToFind,
     List<String>? foundWords,
     List<String>? cluePrompts,
+    Map<String, List<int>>? wordIndices,
     int? incorrectAttempts,
     int? remainingSeconds,
     bool? isPaused,
@@ -72,6 +77,7 @@ class GameState {
       wordsToFind: wordsToFind ?? this.wordsToFind,
       foundWords: foundWords ?? this.foundWords,
       cluePrompts: cluePrompts ?? this.cluePrompts,
+      wordIndices: wordIndices ?? this.wordIndices,
       incorrectAttempts: incorrectAttempts ?? this.incorrectAttempts,
       remainingSeconds: remainingSeconds ?? this.remainingSeconds,
       isPaused: isPaused ?? this.isPaused,

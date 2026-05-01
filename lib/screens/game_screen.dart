@@ -43,11 +43,23 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
     ref.listen(gameNotifierProvider, (prev, next) {
       if (next.isGameOver && !next.isPaused) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (_) => ResultScreen(state: next),
-          ),
-        );
+        if (!next.isWon) {
+          Future.delayed(const Duration(milliseconds: 2000), () {
+            if (mounted) {
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder: (_) => ResultScreen(state: next),
+                ),
+              );
+            }
+          });
+        } else {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (_) => ResultScreen(state: next),
+            ),
+          );
+        }
       }
     });
 
@@ -56,6 +68,21 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         appBar: AppBar(title: Text('STAGE ${widget.stage.stageNumber}')),
         body: const Center(child: CircularProgressIndicator()),
       );
+    }
+
+    final isGameOver = ref.watch(gameNotifierProvider.select((s) => s.isGameOver));
+    final isWon = ref.watch(gameNotifierProvider.select((s) => s.isWon));
+    final wordIndices = ref.watch(gameNotifierProvider.select((s) => s.wordIndices));
+
+    List<int> failedIndices = [];
+    if (isGameOver && !isWon) {
+      for (final word in wordsToFind) {
+        if (!foundWords.contains(word)) {
+          if (wordIndices.containsKey(word)) {
+            failedIndices.addAll(wordIndices[word]!);
+          }
+        }
+      }
     }
 
     return Scaffold(
@@ -108,6 +135,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                     onWordSwiped: (word) =>
                         ref.read(gameNotifierProvider.notifier).onWordSwiped(word),
                     foundWords: foundWords,
+                    failedIndices: failedIndices,
                   ),
           ),
           _buildFoundWords(context, foundWords),

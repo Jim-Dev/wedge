@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// Light theme configuration with purple tints and clean minimalistic style.
+/// Light theme configuration with cyan blue tints and clean minimalistic style.
 ThemeData buildLightTheme() {
-  const purple = Color(0xFF6B46C1);
-  const purpleLight = Color(0xFF8B5CF6);
-  const purpleDark = Color(0xFF553C9A);
+  const primaryColor = Color(0xFF0EA5E9);
+  const primaryLight = Color(0xFF38BDF8);
+  const primaryDark = Color(0xFF0284C7);
   const background = Color(0xFFFAFAFA);
   const surface = Color(0xFFFFFFFF);
   const onSurface = Color(0xFF1A1A1A);
@@ -13,9 +13,9 @@ ThemeData buildLightTheme() {
     useMaterial3: true,
     brightness: Brightness.light,
     colorScheme: const ColorScheme.light(
-      primary: purple,
+      primary: primaryColor,
       onPrimary: Colors.white,
-      secondary: purpleLight,
+      secondary: primaryLight,
       onSecondary: Colors.white,
       surface: surface,
       onSurface: onSurface,
@@ -44,7 +44,7 @@ ThemeData buildLightTheme() {
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: purple,
+        backgroundColor: primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
@@ -54,8 +54,8 @@ ThemeData buildLightTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: purple,
-        side: const BorderSide(color: purple, width: 1.5),
+        foregroundColor: primaryColor,
+        side: const BorderSide(color: primaryColor, width: 1.5),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
@@ -63,7 +63,7 @@ ThemeData buildLightTheme() {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: purple,
+        foregroundColor: primaryColor,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
       ),
@@ -80,11 +80,11 @@ ThemeData buildLightTheme() {
   );
 }
 
-/// Dark theme configuration with purple tints and clean minimalistic style.
+/// Dark theme configuration with cyan blue tints and clean minimalistic style.
 ThemeData buildDarkTheme() {
-  const purple = Color(0xFF8B5CF6);
-  const purpleLight = Color(0xFFA78BFA);
-  const purpleDark = Color(0xFF6B46C1);
+  const primaryColor = Color(0xFF38BDF8);
+  const primaryLight = Color(0xFF7DD3FC);
+  const primaryDark = Color(0xFF0EA5E9);
   const background = Color(0xFF0F0F0F);
   const surface = Color(0xFF1A1A1A);
   const onSurface = Color(0xFFE5E5E5);
@@ -93,9 +93,9 @@ ThemeData buildDarkTheme() {
     useMaterial3: true,
     brightness: Brightness.dark,
     colorScheme: const ColorScheme.dark(
-      primary: purple,
+      primary: primaryColor,
       onPrimary: Colors.white,
-      secondary: purpleLight,
+      secondary: primaryLight,
       onSecondary: Colors.white,
       surface: surface,
       onSurface: onSurface,
@@ -124,7 +124,7 @@ ThemeData buildDarkTheme() {
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: purple,
+        backgroundColor: primaryColor,
         foregroundColor: Colors.white,
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
@@ -134,8 +134,8 @@ ThemeData buildDarkTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: purpleLight,
-        side: const BorderSide(color: purpleLight, width: 1.5),
+        foregroundColor: primaryLight,
+        side: const BorderSide(color: primaryLight, width: 1.5),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
@@ -143,7 +143,7 @@ ThemeData buildDarkTheme() {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: purpleLight,
+        foregroundColor: primaryLight,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
       ),
