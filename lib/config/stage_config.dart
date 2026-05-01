@@ -7,6 +7,7 @@ import 'package:wenge/models/game_mode.dart';
 class StageConfig {
   final int stageNumber;
   final GameMode mode;
+  final GameType type;
   final int timeLimitSeconds;
   final int maxIncorrectSubmissions;
   final int? boardSize;
@@ -16,6 +17,7 @@ class StageConfig {
   const StageConfig({
     required this.stageNumber,
     required this.mode,
+    this.type = GameType.standard,
     required this.timeLimitSeconds,
     required this.maxIncorrectSubmissions,
     this.boardSize,
@@ -28,6 +30,7 @@ class StageConfig {
     return StageConfig(
       stageNumber: json['stage'] as int,
       mode: _parseGameMode(json['mode'] as String),
+      type: json['type'] != null ? _parseGameType(json['type'] as String) : GameType.standard,
       timeLimitSeconds: json['timeLimit'] as int,
       maxIncorrectSubmissions: json['maxIncorrect'] as int,
       boardSize: json['boardSize'] as int?,
@@ -41,6 +44,7 @@ class StageConfig {
     return {
       'stage': stageNumber,
       'mode': mode.name,
+      'type': type.name,
       'timeLimit': timeLimitSeconds,
       'maxIncorrect': maxIncorrectSubmissions,
       if (boardSize != null) 'boardSize': boardSize,
@@ -56,12 +60,20 @@ class StageConfig {
     );
   }
 
+  static GameType _parseGameType(String type) {
+    return GameType.values.firstWhere(
+      (e) => e.name == type,
+      orElse: () => GameType.standard,
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is StageConfig &&
           stageNumber == other.stageNumber &&
           mode == other.mode &&
+          type == other.type &&
           timeLimitSeconds == other.timeLimitSeconds &&
           maxIncorrectSubmissions == other.maxIncorrectSubmissions &&
           boardSize == other.boardSize &&
@@ -72,6 +84,7 @@ class StageConfig {
   int get hashCode => Object.hash(
         stageNumber,
         mode,
+        type,
         timeLimitSeconds,
         maxIncorrectSubmissions,
         boardSize,

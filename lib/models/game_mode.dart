@@ -39,3 +39,26 @@ extension GameModeX on GameMode {
     }
   }
 }
+
+/// Represents the overarching rule set for the stage.
+enum GameType {
+  standard,
+  challenge,
+  survival,
+  daily,
+}
+
+extension GameTypeX on GameType {
+  String get displayName {
+    switch (this) {
+      case GameType.standard:
+        return 'Standard';
+      case GameType.challenge:
+        return 'Challenge';
+      case GameType.survival:
+        return 'Survival';
+      case GameType.daily:
+        return 'Daily Challenge';
+    }
+  }
+}

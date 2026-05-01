@@ -91,19 +91,56 @@ class GameNotifier extends Notifier<GameState> {
   void _handleCorrectWord(String word) {
     HapticFeedback.heavyImpact();
     final updated = [...state.foundWords, word];
-    final newState = state.copyWith(foundWords: updated);
+    
+    int addedSeconds = 0;
+    if (state.config.type == GameType.survival) {
+      addedSeconds = 5;
+    }
+
+    final newState = state.copyWith(
+      foundWords: updated,
+      remainingSeconds: state.remainingSeconds + addedSeconds,
+    );
 
     if (newState.allWordsFound) {
-      _cancelTimer();
-      state = newState.copyWith(isGameOver: true, isWon: true);
-      ref.read(progressProvider.notifier).unlockNextStage(state.config.stageNumber);
-      
-      Future.delayed(const Duration(milliseconds: 150), () {
-        HapticFeedback.heavyImpact();
-      });
-      Future.delayed(const Duration(milliseconds: 300), () {
-        HapticFeedback.heavyImpact();
-      });
+      if (state.config.type == GameType.survival) {
+        final newClearedCount = state.config.stageNumber + 1;
+        final nextConfig = StageConfig(
+          stageNumber: newClearedCount,
+          mode: state.config.mode,
+          type: state.config.type,
+          timeLimitSeconds: state.config.timeLimitSeconds,
+          maxIncorrectSubmissions: state.config.maxIncorrectSubmissions,
+        );
+        
+        final puzzle = _generator!.generate(nextConfig);
+        
+        state = GameState.initial(
+          config: nextConfig,
+          grid: puzzle.grid,
+          wordsToFind: puzzle.words,
+          cluePrompts: puzzle.clues,
+        ).copyWith(remainingSeconds: newState.remainingSeconds + 15);
+        
+        Future.delayed(const Duration(milliseconds: 150), () => HapticFeedback.heavyImpact());
+        Future.delayed(const Duration(milliseconds: 300), () => HapticFeedback.heavyImpact());
+      } else {
+        _cancelTimer();
+        state = newState.copyWith(isGameOver: true, isWon: true);
+        
+        if (state.config.type == GameType.daily) {
+          ref.read(progressProvider.notifier).completeDailyChallenge();
+        } else {
+          ref.read(progressProvider.notifier).unlockNextStage(state.config.stageNumber);
+        }
+        
+        Future.delayed(const Duration(milliseconds: 150), () {
+          HapticFeedback.heavyImpact();
+        });
+        Future.delayed(const Duration(milliseconds: 300), () {
+          HapticFeedback.heavyImpact();
+        });
+      }
     } else {
       state = newState;
     }
@@ -141,6 +178,10 @@ class GameNotifier extends Notifier<GameState> {
       _cancelTimer();
       state = state.copyWith(remainingSeconds: 0, isGameOver: true, isWon: false);
       HapticFeedback.vibrate();
+      
+      if (state.config.type == GameType.survival) {
+        ref.read(progressProvider.notifier).updateSurvivalHighScore(state.config.stageNumber);
+      }
     } else {
       state = state.copyWith(remainingSeconds: remaining);
     }

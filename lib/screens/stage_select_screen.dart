@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wenge/config/app_config.dart';
@@ -21,8 +22,8 @@ class StageSelectScreen extends ConsumerWidget {
       ),
       body: configAsync.when(
         data: (config) {
-          final unlockedStages = ref.watch(progressProvider);
-          return _StageList(config: config, unlockedStages: unlockedStages);
+          final progress = ref.watch(progressProvider);
+          return _StageList(config: config, progress: progress);
         },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Error: $e')),
@@ -33,20 +34,112 @@ class StageSelectScreen extends ConsumerWidget {
 
 class _StageList extends StatelessWidget {
   final AppConfig config;
-  final int unlockedStages;
+  final PlayerProgress progress;
 
-  const _StageList({required this.config, required this.unlockedStages});
+  const _StageList({required this.config, required this.progress});
+
+  Widget build(BuildContext context) {
+    final int itemCount = math.max(config.stageCount, progress.unlockedStages + 1);
+
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: _SpecialModesHeader(progress: progress, config: config),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.all(16),
+          sliver: SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                final stageNumber = index + 1;
+                final stage = config.getStage(stageNumber);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _StageCard(stage: stage, unlockedStages: progress.unlockedStages),
+                );
+              },
+              childCount: itemCount,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SpecialModesHeader extends StatelessWidget {
+  final PlayerProgress progress;
+  final AppConfig config;
+
+  const _SpecialModesHeader({required this.progress, required this.config});
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: config.stageCount,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final stage = config.stageAt(index);
-        return _StageCard(stage: stage, unlockedStages: unlockedStages);
-      },
+    final theme = Theme.of(context);
+    final isSurvivalUnlocked = progress.unlockedStages >= 16;
+    
+    final today = DateTime.now().toIso8601String().split('T').first;
+    final isDailyCompleted = progress.lastDailyChallengeDate == today;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('SPECIAL MODES', style: theme.textTheme.titleSmall),
+              Row(
+                children: [
+                  const Icon(Icons.monetization_on, color: Colors.amber, size: 20),
+                  const SizedBox(width: 4),
+                  Text('${progress.coins} Coins', style: theme.textTheme.titleMedium),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          
+          ElevatedButton.icon(
+            onPressed: isDailyCompleted ? null : () {
+              HapticFeedback.lightImpact();
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => GameScreen(stage: config.dailyChallengeConfig)),
+              );
+            },
+            icon: Icon(isDailyCompleted ? Icons.check_circle : Icons.calendar_today),
+            label: Text(isDailyCompleted ? 'Daily Complete!' : 'Play Daily Challenge (+1 Coin)'),
+            style: ElevatedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              backgroundColor: isDailyCompleted ? theme.disabledColor : theme.colorScheme.secondary,
+              foregroundColor: theme.colorScheme.onSecondary,
+            ),
+          ),
+          
+          const SizedBox(height: 12),
+          
+          OutlinedButton.icon(
+            onPressed: !isSurvivalUnlocked ? null : () {
+              HapticFeedback.lightImpact();
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => GameScreen(stage: config.survivalConfig)),
+              );
+            },
+            icon: const Icon(Icons.timer),
+            label: Text(
+              !isSurvivalUnlocked 
+                  ? 'Survival (Unlocks at Challenge 5)' 
+                  : 'Survival Mode (Best: ${progress.survivalHighScore})'
+            ),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text('STAGES', style: theme.textTheme.titleSmall),
+        ],
+      ),
     );
   }
 }
@@ -77,7 +170,9 @@ class _StageCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'STAGE ${stage.stageNumber}',
+                      stage.type == GameType.challenge 
+                          ? 'CHALLENGE ${stage.stageNumber - 10}'
+                          : 'STAGE ${stage.stageNumber}',
                       style: theme.textTheme.titleMedium,
                     ),
                     const SizedBox(height: 4),

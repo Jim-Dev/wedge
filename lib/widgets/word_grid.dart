@@ -188,7 +188,7 @@ class _GridTile extends StatelessWidget {
       duration: const Duration(milliseconds: 400),
       curve: Curves.elasticOut,
       child: Container(
-        margin: const EdgeInsets.all(6),
+        margin: const EdgeInsets.all(3),
         decoration: BoxDecoration(
           color: isSelected
               ? theme.colorScheme.primary.withValues(alpha: 0.15)
@@ -204,14 +204,20 @@ class _GridTile extends StatelessWidget {
           ),
         ),
         alignment: Alignment.center,
-        child: Text(
-          letter,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: isSelected
-                ? theme.colorScheme.primary
-                : theme.textTheme.bodyLarge?.color,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.all(2.0),
+            child: Text(
+              letter,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: isSelected
+                    ? theme.colorScheme.primary
+                    : theme.textTheme.bodyLarge?.color,
+              ),
+            ),
           ),
         ),
       ),
