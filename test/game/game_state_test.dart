@@ -21,6 +21,7 @@ void main() {
         config: config,
         wordsToFind: ['BIRCH', 'MAPLE'],
         cluePrompts: ['BIRCH', 'MAPLE'],
+        wordIndices: {},
       );
 
       expect(state.config, equals(config));
@@ -38,6 +39,7 @@ void main() {
         config: config,
         wordsToFind: ['BIRCH'],
         cluePrompts: ['BIRCH'],
+        wordIndices: {},
       ).copyWith(incorrectAttempts: 2);
 
       expect(state.remainingAttempts, 3);
@@ -49,6 +51,7 @@ void main() {
         config: config,
         wordsToFind: ['BIRCH'],
         cluePrompts: ['BIRCH'],
+        wordIndices: {},
       ).copyWith(incorrectAttempts: 5);
 
       expect(state.isOutOfAttempts, isTrue);
@@ -59,6 +62,7 @@ void main() {
         config: config,
         wordsToFind: ['BIRCH', 'MAPLE'],
         cluePrompts: ['BIRCH', 'MAPLE'],
+        wordIndices: {},
       ).copyWith(foundWords: ['BIRCH']);
 
       expect(state.progress, 0.5);
@@ -69,6 +73,7 @@ void main() {
         config: config,
         wordsToFind: ['BIRCH'],
         cluePrompts: ['BIRCH'],
+        wordIndices: {},
       ).copyWith(foundWords: ['BIRCH']);
 
       expect(state.allWordsFound, isTrue);
@@ -79,6 +84,7 @@ void main() {
         config: config,
         wordsToFind: ['BIRCH'],
         cluePrompts: ['BIRCH'],
+        wordIndices: {},
       );
 
       final copy = original.copyWith(foundWords: ['BIRCH']);
